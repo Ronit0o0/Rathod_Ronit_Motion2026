@@ -23,8 +23,12 @@ public class PlayerController : MonoBehaviour
 
     public float terminalSpeed;
 
-    Vector3 currentVelocity;
+    public float coyoteTime;
 
+    public float groundCheckDistnace;
+
+    public float offesetRayCast;
+    public float coyoteTimer;
     public enum FacingDirection
     {
         left, right
@@ -41,18 +45,13 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-       
+        
     }
 
     // Update is called once per frame
     void Update()
     {
-        //If the player provides input for a jump, give them the initial jump velocity
-        if (Keyboard.current.upArrowKey.wasPressedThisFrame)
-        {
-            wasJumpTriggered = true;
-        }
-
+       
         Vector2 playerInput = new Vector2();
 
         if (Keyboard.current.rightArrowKey.isPressed)
@@ -64,17 +63,23 @@ public class PlayerController : MonoBehaviour
             playerInput.x -= 1f;
         }
 
+        //If the player provides input for a jump, give them the initial jump velocity
+        if (Keyboard.current.upArrowKey.wasPressedThisFrame)
+        {
+            wasJumpTriggered = true;
+        }
+
         MovementUpdate(playerInput);
 
         //Debug.Log(playerRB.linearVelocityX);
 
         //Debug.Log("Nothing Under My Feet");
 
-        Debug.DrawRay(transform.position, -Vector2.up, Color.red);
-        
-       
+        Vector2 groundednessChecker = new Vector2(0, -1);
 
-        
+        //Vector2 startPos = new Vector2(transform.position.x, transform.position.y - offesetRayCast);
+        Debug.DrawRay(new Vector2(transform.position.x, transform.position.y - offesetRayCast), Vector2.down * groundCheckDistnace, Color.red);
+
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -85,7 +90,7 @@ public class PlayerController : MonoBehaviour
             //accelerate
             newVelocity += playerInput * acceleration * Time.deltaTime;
         }
-        else
+        else if (newVelocity.x > 0)
         {
             newVelocity += -newVelocity.normalized * acceleration * Time.deltaTime;
         }
@@ -96,21 +101,38 @@ public class PlayerController : MonoBehaviour
         //Apply the gravity that we calculate over time
         currentVelocity.y += gravity * Time.deltaTime;
 
-        if (wasJumpTriggered)
+        if (wasJumpTriggered && IsGrounded())
         {
             //this will make the player jump by having the vector2 for the the velocity equal the jump velocity within the y axis
             currentVelocity.y = initialJumpVelocity;
-            wasJumpTriggered = false;
+        }
+        wasJumpTriggered = false;
+
+        playerRB.linearVelocity = currentVelocity;
+
+        if (IsGrounded())
+        {
+            coyoteTimer = coyoteTime;
+        }
+        else
+        {
+            coyoteTimer -= Time.deltaTime;
         }
 
+        if (wasJumpTriggered && coyoteTimer > 0)
+        {
+            Debug.Log("i can double jump");
+            currentVelocity.y = initialJumpVelocity;
+            coyoteTimer = 0;
+        }
+        wasJumpTriggered = false;
         if (currentVelocity.y < -terminalSpeed)
         {
+            //Debug.Log("im being set to a cap speed");
             currentVelocity.y = -terminalSpeed;
-            Debug.Log("im being set to a cap speed");
         }
 
         playerRB.linearVelocity = currentVelocity;
-        
     }
 
     public bool IsWalking()
@@ -124,11 +146,12 @@ public class PlayerController : MonoBehaviour
     }
     public bool IsGrounded()
     {
-        RaycastHit2D onGround = Physics2D.Raycast(transform.position, -Vector2.up, transform.position.y + 2f);
+        Vector2 startPos = new Vector2(transform.position.x, transform.position.y - offesetRayCast);
+        RaycastHit2D onGround = Physics2D.Raycast(startPos, Vector2.down, groundCheckDistnace);
 
         if (!onGround)
         {
-            Debug.Log("I'm good");
+            //Debug.Log("I'm good");
             return false;
         }
         return true;
@@ -136,11 +159,11 @@ public class PlayerController : MonoBehaviour
 
     public FacingDirection GetFacingDirection()
     {
-        if (playerRB.linearVelocityX! > 0.1) 
+        if (playerRB.linearVelocityX > 0.1) 
         { 
             return FacingDirection.right;
         }        
-        if (playerRB.linearVelocityX! < -0.1)
+        if (playerRB.linearVelocityX < -0.1)
         {
             return FacingDirection.left;
         }
