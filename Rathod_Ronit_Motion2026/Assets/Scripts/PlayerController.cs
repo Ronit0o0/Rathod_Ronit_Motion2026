@@ -21,6 +21,8 @@ public class PlayerController : MonoBehaviour
     float gravity;
     float initialJumpVelocity;
 
+    public float terminalSpeed;
+
     Vector3 currentVelocity;
 
     public enum FacingDirection
@@ -70,6 +72,9 @@ public class PlayerController : MonoBehaviour
 
         Debug.DrawRay(transform.position, -Vector2.up, Color.red);
         
+       
+
+        
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -96,6 +101,12 @@ public class PlayerController : MonoBehaviour
             //this will make the player jump by having the vector2 for the the velocity equal the jump velocity within the y axis
             currentVelocity.y = initialJumpVelocity;
             wasJumpTriggered = false;
+        }
+
+        if (currentVelocity.y < -terminalSpeed)
+        {
+            currentVelocity.y = -terminalSpeed;
+            Debug.Log("im being set to a cap speed");
         }
 
         playerRB.linearVelocity = currentVelocity;
