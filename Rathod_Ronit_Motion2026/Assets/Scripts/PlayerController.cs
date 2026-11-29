@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,7 +12,14 @@ public class PlayerController : MonoBehaviour
 
     public float accelerationTime;
     private float acceleration;
-   
+
+    public float apexHeight;
+    public float apexTime;
+
+    private bool wasJumpTriggered;
+
+    float gravity;
+    float initialJumpVelocity;
 
     Vector3 currentVelocity;
 
@@ -23,6 +31,9 @@ public class PlayerController : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        gravity = -2 * apexHeight / (apexTime * apexTime);
+        initialJumpVelocity = 2 * apexHeight / apexTime;
+
         acceleration = maxSpeed / accelerationTime;
     }
 
@@ -34,9 +45,12 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        //If the player provides input for a jump, give them the initial jump velocity
+        if (Keyboard.current.upArrowKey.wasPressedThisFrame)
+        {
+            wasJumpTriggered = true;
+        }
 
-        //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
-        //manage the actual movement of the character.
         Vector2 playerInput = new Vector2();
 
         if (Keyboard.current.rightArrowKey.isPressed)
@@ -52,7 +66,7 @@ public class PlayerController : MonoBehaviour
 
         //Debug.Log(playerRB.linearVelocityX);
 
-        Debug.Log("Nothing Under My Feet");
+        //Debug.Log("Nothing Under My Feet");
 
         Debug.DrawRay(transform.position, -Vector2.up, Color.red);
         
@@ -71,6 +85,21 @@ public class PlayerController : MonoBehaviour
             newVelocity += -newVelocity.normalized * acceleration * Time.deltaTime;
         }
         playerRB.linearVelocity = newVelocity;
+
+        Vector2 currentVelocity = playerRB.linearVelocity;
+
+        //Apply the gravity that we calculate over time
+        currentVelocity.y += gravity * Time.deltaTime;
+
+        if (wasJumpTriggered)
+        {
+            //this will make the player jump by having the vector2 for the the velocity equal the jump velocity within the y axis
+            currentVelocity.y = initialJumpVelocity;
+            wasJumpTriggered = false;
+        }
+
+        playerRB.linearVelocity = currentVelocity;
+        
     }
 
     public bool IsWalking()
