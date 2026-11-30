@@ -10,7 +10,7 @@ public class PlayerVisuals : MonoBehaviour
 {
     public Animator animator;
     public SpriteRenderer bodyRenderer;
-    public PlayerController playerController;
+    public PlayerControllerV2 playerController;
 
     private int isWalkingHash, isGroundedHash;
 
@@ -34,10 +34,10 @@ public class PlayerVisuals : MonoBehaviour
         animator.SetBool(isGroundedHash, playerController.IsGrounded());
         switch (playerController.GetFacingDirection())
         {
-            case PlayerController.FacingDirection.left:
+            case PlayerControllerV2.FacingDirection.left:
                 bodyRenderer.flipX = true;
                 break;
-            case PlayerController.FacingDirection.right:
+            case PlayerControllerV2.FacingDirection.right:
             default:
                 bodyRenderer.flipX = false;
                 break;

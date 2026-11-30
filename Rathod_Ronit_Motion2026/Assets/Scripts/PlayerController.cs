@@ -88,7 +88,7 @@ public class PlayerController : MonoBehaviour
         if (playerInput.x != 0)
         {
             //accelerate
-            newVelocity += playerInput * acceleration * Time.deltaTime;
+            newVelocity.x += playerInput.x * acceleration * Time.deltaTime;
         }
         else if (newVelocity.x > 0)
         {
