@@ -1815,7 +1815,7 @@ MonoBehaviour:
   terminalSpeed: 2
   dashSpeed: 5
   dashDuration: 1
-  fallSpeed: 0
+  fallSpeed: 3
   apexHeight: 3
   apexTime: 2
   playerRB: {fileID: 1433354317}

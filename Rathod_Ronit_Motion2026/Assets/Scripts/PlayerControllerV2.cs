@@ -67,9 +67,8 @@ public class PlayerControllerV2 : MonoBehaviour
 
     void FixedUpdate()
     {
-        Vector2 playerInput = new Vector2();
-        MovementUpdate(playerInput);
 
+        Vector2 playerInput = new Vector2();
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
         playerInput = new Vector2();
@@ -81,7 +80,12 @@ public class PlayerControllerV2 : MonoBehaviour
         {
             playerInput.x += 1f;
         }
-
+        if (Keyboard.current.downArrowKey.isPressed)
+        {
+            playerInput.y -= fallSpeed;
+        }
+        
+        MovementUpdate(playerInput);
     }
 
 
@@ -131,8 +135,11 @@ public class PlayerControllerV2 : MonoBehaviour
                 timeDashing = 0f;
             }
 
-
+            //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
+            currentVelocity = WalkUpdate(playerInput, currentVelocity);
         }
+
+
 
         //Apply the gravity that we calculate over time
         currentVelocity.y += gravity * Time.deltaTime;
@@ -146,18 +153,20 @@ public class PlayerControllerV2 : MonoBehaviour
 
         playerRB.linearVelocity = currentVelocity;
 
-        if (currentVelocity.y < -terminalSpeed)
+        //if (currentVelocity.y < -terminalSpeed)
+        //{
+        //    Debug.Log("im being set to a cap speed");
+        //    currentVelocity.y = -terminalSpeed;
+        //}
+
+        if(playerRB.linearVelocityY < -0.5 && !IsGrounded())
         {
-            Debug.Log("im being set to a cap speed");
-            currentVelocity.y = -terminalSpeed;
+            currentVelocity.y = -fallSpeed;
         }
-
-
-        //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
-        currentVelocity = WalkUpdate(playerInput, currentVelocity);
 
         playerRB.linearVelocity = currentVelocity;
     }
+
 
     private Vector2 WalkUpdate(Vector2 playerInput, Vector2 currentVelocity)
     {
