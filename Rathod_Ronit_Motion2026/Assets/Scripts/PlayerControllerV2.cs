@@ -27,6 +27,7 @@ public class PlayerControllerV2 : MonoBehaviour
     public float dashDuration;
 
     public float fallSpeed;
+    private bool isFalling = false;
 
     float gravity;
     float initialJumpVelocity;
@@ -82,8 +83,9 @@ public class PlayerControllerV2 : MonoBehaviour
         }
         if (Keyboard.current.downArrowKey.isPressed)
         {
-            playerInput.y -= fallSpeed;
+            playerInput.y -= 1f;
         }
+
         
         MovementUpdate(playerInput);
     }
@@ -159,11 +161,17 @@ public class PlayerControllerV2 : MonoBehaviour
         //    currentVelocity.y = -terminalSpeed;
         //}
 
-        if(playerRB.linearVelocityY < -0.5 && !IsGrounded())
+        isFalling = playerRB.linearVelocityY < -0.1f && !IsGrounded();
+
+        if (playerInput.y < 0 && isFalling)
         {
             currentVelocity.y = -fallSpeed;
         }
-
+        else if (currentVelocity.y < -terminalSpeed)
+        {
+            currentVelocity.y = -terminalSpeed;
+        }
+      
         playerRB.linearVelocity = currentVelocity;
     }
 
