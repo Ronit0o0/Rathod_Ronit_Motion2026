@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using UnityEngine.Experimental.GlobalIllumination;
 
 public class PlayerControllerV2 : MonoBehaviour
 {
@@ -18,11 +19,19 @@ public class PlayerControllerV2 : MonoBehaviour
     }
     private MoveState currentMoveState = MoveState.idle;
 
+    public float terminalSpeed;
     private bool isDashing = false;
 
     public float dashSpeed;
 
     public float dashDuration;
+
+    public float fallSpeed;
+
+    float gravity;
+    float initialJumpVelocity;
+    public float apexHeight;
+    public float apexTime;
 
     private bool dashTriggered = false;
 
@@ -40,6 +49,8 @@ public class PlayerControllerV2 : MonoBehaviour
 
     private float acceleration;
     private float deceleration;
+    private bool wasJumpTriggered = false;
+
 
     //This is storing the last direction that the character has been facing
     private FacingDirection lastFacingDirection = FacingDirection.right;
@@ -50,10 +61,15 @@ public class PlayerControllerV2 : MonoBehaviour
     {
         acceleration = maxSpeed / accelerationTime;
         deceleration = maxSpeed / decelerationTime;
+        initialJumpVelocity = 2 * apexHeight / apexTime;
+        gravity = -2 * apexHeight / (apexTime * apexTime);
     }
 
     void FixedUpdate()
     {
+        Vector2 playerInput = new Vector2();
+        MovementUpdate(playerInput);
+
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
         playerInput = new Vector2();
@@ -66,12 +82,6 @@ public class PlayerControllerV2 : MonoBehaviour
             playerInput.x += 1f;
         }
 
-        if (Keyboard.current.upArrowKey.wasPressedThisFrame)
-        {
-
-        }
-
-        MovementUpdate(playerInput);
     }
 
 
@@ -84,6 +94,12 @@ public class PlayerControllerV2 : MonoBehaviour
             dashTriggered = true;
             isDashing = true;
         }
+
+        if (Keyboard.current.upArrowKey.wasPressedThisFrame && IsGrounded())
+        {
+            wasJumpTriggered = true;
+        }
+
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -115,6 +131,25 @@ public class PlayerControllerV2 : MonoBehaviour
                 timeDashing = 0f;
             }
 
+
+        }
+
+        //Apply the gravity that we calculate over time
+        currentVelocity.y += gravity * Time.deltaTime;
+
+
+        if (wasJumpTriggered)
+        {
+            currentVelocity.y = initialJumpVelocity;
+            wasJumpTriggered = false;
+        }
+
+        playerRB.linearVelocity = currentVelocity;
+
+        if (currentVelocity.y < -terminalSpeed)
+        {
+            Debug.Log("im being set to a cap speed");
+            currentVelocity.y = -terminalSpeed;
         }
 
 

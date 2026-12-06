@@ -1812,8 +1812,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3ab4572de481194791485b425671580, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerControllerV2
+  terminalSpeed: 2
   dashSpeed: 5
   dashDuration: 1
+  fallSpeed: 0
+  apexHeight: 3
+  apexTime: 2
   playerRB: {fileID: 1433354317}
   accelerationTime: 0.5
   decelerationTime: 0.5
