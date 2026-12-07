@@ -111,7 +111,7 @@ public class PlayerControllerV2 : MonoBehaviour
 
 
         //If grounded or coyote has not been exceeded
-        if (Keyboard.current.upArrowKey.wasPressedThisFrame && IsGrounded() || coyoteCoroutine != null)
+        if (Keyboard.current.upArrowKey.wasPressedThisFrame && (isGrounded || coyoteCoroutine != null))
         {
             wasJumpTriggered = true;
             if(coyoteCoroutine != null)
@@ -229,6 +229,7 @@ public class PlayerControllerV2 : MonoBehaviour
 
         if (wasJumpTriggered)
         {
+            Debug.Log("Jump triggered.");
             currentVelocity.y = initialJumpVelocity;
             wasJumpTriggered = false;
         }
@@ -245,10 +246,13 @@ public class PlayerControllerV2 : MonoBehaviour
 
         if (playerInput.y < 0 && isFalling)
         {
+
+            //Velocity = fallSpeed;
             currentVelocity.y = -fallSpeed;
         }
         else if (currentVelocity.y < -terminalSpeed)
         {
+            Debug.Log("Terminal falling.");
             currentVelocity.y = -terminalSpeed;
         }
       
