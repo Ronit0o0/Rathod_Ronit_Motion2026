@@ -19,6 +19,11 @@ public class PlayerControllerV2 : MonoBehaviour
     }
     private MoveState currentMoveState = MoveState.idle;
 
+
+    public float coyoteTime;
+    private bool hasJumped = false;
+    private Coroutine coyoteCoroutine;
+
     public float terminalSpeed;
     private bool isDashing = false;
 
@@ -63,7 +68,7 @@ public class PlayerControllerV2 : MonoBehaviour
         acceleration = maxSpeed / accelerationTime;
         deceleration = maxSpeed / decelerationTime;
         initialJumpVelocity = 2 * apexHeight / apexTime;
-        gravity = -2 * apexHeight / (apexTime * apexTime);
+        gravity = -2 * apexHeight / Mathf.Pow(apexTime, 2);
     }
 
     void FixedUpdate()
@@ -101,7 +106,8 @@ public class PlayerControllerV2 : MonoBehaviour
             isDashing = true;
         }
 
-        if (Keyboard.current.upArrowKey.wasPressedThisFrame && IsGrounded())
+        //If grounded or coyote has not been exceeded
+        if (Keyboard.current.upArrowKey.wasPressedThisFrame && IsGrounded() || coyoteCoroutine != null)
         {
             wasJumpTriggered = true;
         }
@@ -217,8 +223,21 @@ public class PlayerControllerV2 : MonoBehaviour
     {
         //THE ORDER OF THE PARAMETERS MATTERS!!!
         bool isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, groundMask);
+
+
+        if (!isGrounded)
+        {
+            coyoteCoroutine = StartCoroutine(CoyoteTimeUpdate());
+        }
+
         //Debug.DrawLine(transform.position, transform.position + Vector3.down * groundCheckDistance, Color.red);
         return isGrounded;
+    }
+
+    //This Coroutine will run for coyoteTime seconds
+    IEnumerator CoyoteTimeUpdate()
+    {
+        yield return new WaitForSeconds(coyoteTime);
     }
 
     public FacingDirection GetFacingDirection()
