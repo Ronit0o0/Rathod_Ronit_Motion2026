@@ -13,16 +13,17 @@ public class PlayerControllerV2 : MonoBehaviour
         left, right
     }
 
-    public enum MoveState
+    public enum VisualState
     {
-        idle, move, walk, jump
+        idle, walk, jump
     }
-    private MoveState currentMoveState = MoveState.idle;
+    private VisualState currentVisualState = VisualState.idle;
 
 
     public float coyoteTime;
     private bool hasJumped = false;
     private Coroutine coyoteCoroutine;
+    private bool isGrounded = false;
 
     public float terminalSpeed;
     private bool isDashing = false;
@@ -106,11 +107,75 @@ public class PlayerControllerV2 : MonoBehaviour
             isDashing = true;
         }
 
+
+
         //If grounded or coyote has not been exceeded
         if (Keyboard.current.upArrowKey.wasPressedThisFrame && IsGrounded() || coyoteCoroutine != null)
         {
             wasJumpTriggered = true;
+            if(coyoteCoroutine != null)
+            {
+                StopCoroutine(coyoteCoroutine);
+                coyoteCoroutine = null;
+            }
+            wasJumpTriggered = true;
         }
+
+        StateUpdate();
+
+
+    }
+
+    private void StateUpdate()
+    {
+        bool isWalking = IsWalking();
+        bool isGrounded = IsGrounded();
+
+        switch (currentVisualState)
+        {
+            case VisualState.idle:
+                //Do stuff because the character is idle
+
+                if (isWalking) //
+                {
+                    currentVisualState = VisualState.walk;
+                }
+                if (!isGrounded)
+                {
+                    currentVisualState = VisualState.jump;
+                }
+                break;
+            case VisualState.walk:
+                if (!isWalking) //
+                {
+                    currentVisualState = VisualState.idle;
+                }
+                if (!isGrounded)
+                {
+                    currentVisualState = VisualState.jump;
+                }
+                break;
+            case VisualState.jump:
+
+                if (isGrounded)
+                {
+                    if (isWalking) //
+                    {
+                        currentVisualState = VisualState.walk;
+                    }
+                    else
+                    {
+                        currentVisualState = VisualState.idle;
+                    }
+                }
+
+                break;
+        }
+
+        //if(currentVisualState == VisualState.idle)
+        //{
+
+        //}
 
     }
 
@@ -142,6 +207,7 @@ public class PlayerControllerV2 : MonoBehaviour
                 isDashing = false;
                 timeDashing = 0f;
             }
+
 
             //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
             currentVelocity = WalkUpdate(playerInput, currentVelocity);
@@ -222,21 +288,30 @@ public class PlayerControllerV2 : MonoBehaviour
     public bool IsGrounded()
     {
         //THE ORDER OF THE PARAMETERS MATTERS!!!
-        bool isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, groundMask);
+        bool areWeGroundedNow = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, groundMask);
 
-
-        if (!isGrounded)
+        //This will run when we were grounded last frame and are not grounded this frame
+        //And we did not leave the ground because of the jump
+        //IE: we just just just now left the ground (on this frame)
+        if (isGrounded && !areWeGroundedNow && !wasJumpTriggered)
         {
             coyoteCoroutine = StartCoroutine(CoyoteTimeUpdate());
         }
 
+        if(!isGrounded && areWeGroundedNow)
+        {
+            wasJumpTriggered = false;
+        }
+
         //Debug.DrawLine(transform.position, transform.position + Vector3.down * groundCheckDistance, Color.red);
+        isGrounded = areWeGroundedNow;
         return isGrounded;
     }
 
     //This Coroutine will run for coyoteTime seconds
     IEnumerator CoyoteTimeUpdate()
     {
+        Debug.Log("Coyote time is done");
         yield return new WaitForSeconds(coyoteTime);
     }
 

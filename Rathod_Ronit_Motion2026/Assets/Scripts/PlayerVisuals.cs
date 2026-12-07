@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public class PlayerVisuals : MonoBehaviour
 {
-    public Animator animator;
+    private Animator animator;
     public SpriteRenderer bodyRenderer;
     public PlayerControllerV2 playerController;
 
@@ -19,6 +19,8 @@ public class PlayerVisuals : MonoBehaviour
     {
         isWalkingHash = Animator.StringToHash("IsWalking");
         isGroundedHash = Animator.StringToHash("IsGrounded");
+
+        animator = GetComponent<Animator>();
     }
 
     // Update is called once per frame
@@ -30,8 +32,12 @@ public class PlayerVisuals : MonoBehaviour
     //It is not recommended to make changes to the functionality of this code for the W10 journal.
     private void VisualsUpdate()
     {
+        //This only changes when I press left and right
         animator.SetBool(isWalkingHash, playerController.IsWalking());
+
+        //This only changes when I am on the ground or in the air
         animator.SetBool(isGroundedHash, playerController.IsGrounded());
+
         switch (playerController.GetFacingDirection())
         {
             case PlayerControllerV2.FacingDirection.left:
