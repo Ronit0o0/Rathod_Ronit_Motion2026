@@ -19,6 +19,7 @@ public class PlayerControllerV2 : MonoBehaviour
     }
     private VisualState currentVisualState = VisualState.idle;
 
+    public UnityEvent<VisualState> onVisualStateChange;
 
     public float coyoteTime;
     private bool hasJumped = false;
@@ -139,20 +140,24 @@ public class PlayerControllerV2 : MonoBehaviour
                 if (isWalking) //
                 {
                     currentVisualState = VisualState.walk;
+                    onVisualStateChange.Invoke(currentVisualState);
                 }
                 if (!isGrounded)
                 {
                     currentVisualState = VisualState.jump;
+                    onVisualStateChange.Invoke(currentVisualState);
                 }
                 break;
             case VisualState.walk:
                 if (!isWalking) //
                 {
                     currentVisualState = VisualState.idle;
+                    onVisualStateChange.Invoke(currentVisualState);
                 }
                 if (!isGrounded)
                 {
                     currentVisualState = VisualState.jump;
+                    onVisualStateChange.Invoke(currentVisualState);
                 }
                 break;
             case VisualState.jump:
@@ -162,15 +167,18 @@ public class PlayerControllerV2 : MonoBehaviour
                     if (isWalking) //
                     {
                         currentVisualState = VisualState.walk;
+                        onVisualStateChange.Invoke(currentVisualState);
                     }
                     else
                     {
                         currentVisualState = VisualState.idle;
+                        onVisualStateChange.Invoke(currentVisualState);
                     }
                 }
 
                 break;
         }
+
 
         //if(currentVisualState == VisualState.idle)
         //{
