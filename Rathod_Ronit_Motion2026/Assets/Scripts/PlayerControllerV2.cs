@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
-using UnityEngine.InputSystem;
 using UnityEngine.Experimental.GlobalIllumination;
 
 public class PlayerControllerV2 : MonoBehaviour
