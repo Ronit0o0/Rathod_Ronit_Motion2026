@@ -53,7 +53,7 @@ public class PlayerControllerV2 : MonoBehaviour
 
     public LayerMask groundMask;
 
-    private float timeDashing = 0;  
+    private float timeDashing = 0;
 
     private float acceleration;
     private float deceleration;
@@ -93,7 +93,7 @@ public class PlayerControllerV2 : MonoBehaviour
             playerInput.y -= 1f;
         }
 
-        
+
         MovementUpdate(playerInput);
     }
 
@@ -114,7 +114,7 @@ public class PlayerControllerV2 : MonoBehaviour
         if (Keyboard.current.upArrowKey.wasPressedThisFrame && (isGrounded || coyoteCoroutine != null))
         {
             wasJumpTriggered = true;
-            if(coyoteCoroutine != null)
+            if (coyoteCoroutine != null)
             {
                 StopCoroutine(coyoteCoroutine);
                 coyoteCoroutine = null;
@@ -191,15 +191,15 @@ public class PlayerControllerV2 : MonoBehaviour
     {
         Vector2 currentVelocity = playerRB.linearVelocity;
 
-        if(!isDashing)
+        if (!isDashing)
         {
             currentVelocity = WalkUpdate(playerInput, currentVelocity);
         }
         else
         {
-            if(dashTriggered)
+            if (dashTriggered)
             {
-                if(lastFacingDirection == FacingDirection.left)
+                if (lastFacingDirection == FacingDirection.left)
                 {
                     currentVelocity.x = -dashSpeed;
                 }
@@ -207,10 +207,10 @@ public class PlayerControllerV2 : MonoBehaviour
                 {
                     currentVelocity.x = dashSpeed;
                 }
-                dashTriggered = false;  
+                dashTriggered = false;
             }
             timeDashing += Time.deltaTime;
-            if(timeDashing > dashDuration)
+            if (timeDashing > dashDuration)
             {
                 isDashing = false;
                 timeDashing = 0f;
@@ -255,7 +255,7 @@ public class PlayerControllerV2 : MonoBehaviour
             Debug.Log("Terminal falling.");
             currentVelocity.y = -terminalSpeed;
         }
-      
+
         playerRB.linearVelocity = currentVelocity;
     }
 
@@ -310,7 +310,7 @@ public class PlayerControllerV2 : MonoBehaviour
             coyoteCoroutine = StartCoroutine(CoyoteTimeUpdate());
         }
 
-        if(!isGrounded && areWeGroundedNow)
+        if (!isGrounded && areWeGroundedNow)
         {
             wasJumpTriggered = false;
         }
