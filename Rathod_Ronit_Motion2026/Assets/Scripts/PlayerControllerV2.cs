@@ -58,6 +58,11 @@ public class PlayerControllerV2 : MonoBehaviour
     private float deceleration;
     private bool wasJumpTriggered = false;
 
+    public float sprintSpeed;
+    private float sprintTimer;
+    private bool isSprinting = false;
+
+
 
     //This is storing the last direction that the character has been facing
     private FacingDirection lastFacingDirection = FacingDirection.right;
@@ -105,6 +110,11 @@ public class PlayerControllerV2 : MonoBehaviour
         {
             dashTriggered = true;
             isDashing = true;
+        }
+
+        if (Keyboard.current.spaceKey.isPressed)
+        {
+            isSprinting = true;
         }
 
 
@@ -220,6 +230,24 @@ public class PlayerControllerV2 : MonoBehaviour
             currentVelocity = WalkUpdate(playerInput, currentVelocity);
         }
 
+
+        ////Sprint Logic
+
+        if (isSprinting)
+        {
+            //    currentVelocity.x = sprintSpeed;
+            if (lastFacingDirection == FacingDirection.left)
+            {
+                Debug.Log("sprinting left");
+                currentVelocity.x = -sprintSpeed;
+            }
+            else if (lastFacingDirection == FacingDirection.right)
+            {
+                Debug.Log("sprinting right");
+                currentVelocity.x = sprintSpeed;
+            }
+            isSprinting = false;
+        }
 
 
         //Apply the gravity that we calculate over time
